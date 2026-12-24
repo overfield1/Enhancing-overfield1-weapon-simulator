@@ -371,8 +371,8 @@
 
     <div class="sim-panel" id="simPanel">
       <label class="sim-row bonus-row" id="rowBonus">
-        <span id="lblBonus">Bonus de Prob. de éxito (0–7%):</span>
-        <input id="simBonusInput" type="number" min="0" max="7" step="0.1" value="4.2" />
+        <span id="lblBonus">Bonus de Prob. de éxito (0–10%):</span>
+        <input id="simBonusInput" type="number" min="0" max="10" step="0.1" value="4.2" />
       </label>
 
       <label class="sim-row" id="rowStones">
@@ -433,7 +433,7 @@
     const I18N = {
       es: {
         pageTitle: "Simulador Desarrollar Lanza MIR4 (+15)",
-        bonusLabel: "Bonus de Prob. de éxito (0–7%):",
+        bonusLabel: "Bonus de Prob. de éxito (0–10%):",
         stonesLabel: "Piedras iniciales (1–100):",
         levelLabel: "Etapa de desarrollo inicial (+7 a +14):",
         btnDevelop: "Desarrollar",
@@ -452,7 +452,7 @@
       },
       en: {
         pageTitle: "MIR4 Spear Enhancement Simulator (+15)",
-        bonusLabel: "Success bonus rate (0–7%):",
+        bonusLabel: "Success bonus rate (0–10%):",
         stonesLabel: "Starting stones (1–100):",
         levelLabel: "Starting enhancement stage (+7 to +14):",
         btnDevelop: "Enhance",
@@ -512,7 +512,7 @@
     function clampBonus(val) {
       const n = Number(val);
       if (!Number.isFinite(n)) return DEFAULT_BONUS;
-      return Math.min(7, Math.max(0, Math.round(n * 10) / 10));
+      return Math.min(10, Math.max(0, Math.round(n * 10) / 10));
     }
 
     function clampStones(val) {
@@ -644,7 +644,7 @@
         ctx.fillStyle = isCurrent ? "#fde68a" : "#e5e7eb";
         ctx.font = "700 8.5px system-ui, sans-serif";
         ctx.textAlign = "center";
-        const pctLabel = item.prob >= 10 ? `${item.prob.toFixed(0)}%` : `${item.prob.toFixed(1)}%`;
+     const pctLabel = `${item.pct.toFixed(2).replace(".", ",")}%`;
         ctx.fillText(pctLabel, x + barW / 2, Math.max(pad.top + 8, y - 3));
 
         // Eje X
