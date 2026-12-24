@@ -81,6 +81,50 @@
       pointer-events: none;
     }
 
+    /* Caja Idioma / Language debajo de "Prevención de destrucción" y alineada en left: 2.4% */
+    .lang-box {
+      position: absolute;
+      top: 25.5%;
+      left: 2.4%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 6px 10px;
+      background: rgba(18, 16, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 4px;
+      z-index: 4;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .lang-label {
+      font-size: clamp(10px, 0.95vw, 13px);
+      font-weight: 700;
+      color: #d1d5db;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .lang-btn {
+      padding: 3px 10px;
+      font-size: clamp(10px, 0.95vw, 13px);
+      font-weight: 800;
+      color: #171209;
+      background: linear-gradient(180deg, #f6c453 0%, #c88a1e 100%);
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #7b510b;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .lang-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #7b510b;
+    }
+
     /* Nivel del arma (+7, +8, +9...) */
     .lvl-box {
       top: 20%;
@@ -302,23 +346,30 @@
 
     <div class="overlay-box prob-box" id="probBox">19.2%</div>
     <div class="bonus-box" id="bonusBox">4.2%↑</div>
+
+    <!-- Caja Idioma / Language -->
+    <div class="lang-box">
+      <span class="lang-label">Idioma / Language</span>
+      <button class="lang-btn" id="btnLang" type="button">ES / EN</button>
+    </div>
+
     <div class="overlay-box lvl-box" id="lvlBox">+8</div>
     <div class="overlay-box stones-box" id="stonesBox">53/53</div>
 
     <!-- Panel de modo simulación que tapa Fase de desarrollo / Poder de combate -->
     <div class="sim-panel" id="simPanel">
       <label class="sim-row bonus-row" id="rowBonus">
-        <span>Bonus de Prob. de éxito (0–7%):</span>
+        <span id="lblBonus">Bonus de Prob. de éxito (0–7%):</span>
         <input id="simBonusInput" type="number" min="0" max="7" step="0.1" value="4.2" />
       </label>
 
       <label class="sim-row" id="rowStones">
-        <span>Piedras iniciales (1–100):</span>
+        <span id="lblStones">Piedras iniciales (1–100):</span>
         <input id="simStonesInput" type="number" min="1" max="100" step="1" value="53" />
       </label>
 
       <label class="sim-row" id="rowLevel">
-        <span>Etapa de desarrollo inicial (+7 a +14):</span>
+        <span id="lblLevel">Etapa de desarrollo inicial (+7 a +14):</span>
         <select id="simLevelSelect">
           <option value="7">+7</option>
           <option value="8" selected>+8</option>
@@ -340,7 +391,7 @@
     <button class="btn btn-develop" id="btnDevelop" type="button">Desarrollar</button>
     <button class="btn btn-reset" id="btnReset" type="button">Reiniciar</button>
   </div>
-  <div class="status-text" id="statusText">Objetivo: +15 con 53 piedras divinas.</div>
+  <div class="status-text" id="statusText">Objetivo: +15 desde +8 con 53 piedras.</div>
 
   <script>
     // true = muestra el panel inferior configurable; false = modo fijo con los datos del personaje
@@ -364,6 +415,46 @@
       15: 13.2
     };
 
+    const I18N = {
+      es: {
+        pageTitle: "Simulador Desarrollar Lanza MIR4 (+15)",
+        bonusLabel: "Bonus de Prob. de éxito (0–7%):",
+        stonesLabel: "Piedras iniciales (1–100):",
+        levelLabel: "Etapa de desarrollo inicial (+7 a +14):",
+        btnDevelop: "Desarrollar",
+        btnReset: "Reiniciar",
+        btnLang: "ES → EN",
+        hit: "¡Acierto!",
+        fail: "¡Fallo!",
+        win: "Felicidades, la hiciste +15",
+        lose: (lvl) => `Lo siento, se quedó en +${lvl}`,
+        statusGoal: (lvl, st) => `Objetivo: +15 desde +${lvl} con ${st} piedras.`,
+        statusWin: (st) => `Completado con ${st} piedras restantes.`,
+        statusHit: (lvl, roll, prob) => `Subió a +${lvl} (tirada ${roll}% < ${prob}%).`,
+        statusLose: (lvl) => `Sin piedras. Resultado final: +${lvl}.`,
+        statusFail: (lvl, roll, prob) => `Se mantiene en +${lvl} (tirada ${roll}% >= ${prob}%).`
+      },
+      en: {
+        pageTitle: "MIR4 Spear Enhancement Simulator (+15)",
+        bonusLabel: "Success bonus rate (0–7%):",
+        stonesLabel: "Starting stones (1–100):",
+        levelLabel: "Starting enhancement stage (+7 to +14):",
+        btnDevelop: "Enhance",
+        btnReset: "Reset",
+        btnLang: "EN → ES",
+        hit: "Success!",
+        fail: "Failed!",
+        win: "Congratulations, you hit +15!",
+        lose: (lvl) => `Sorry, it ended at +${lvl}`,
+        statusGoal: (lvl, st) => `Goal: +15 starting at +${lvl} with ${st} stones.`,
+        statusWin: (st) => `Completed with ${st} stones remaining.`,
+        statusHit: (lvl, roll, prob) => `Enhanced to +${lvl} (roll ${roll}% < ${prob}%).`,
+        statusLose: (lvl) => `Out of stones. Final result: +${lvl}.`,
+        statusFail: (lvl, roll, prob) => `Stayed at +${lvl} (roll ${roll}% >= ${prob}%).`
+      }
+    };
+
+    let lang = "es";
     let initialLevel = DEFAULT_LEVEL;
     let initialStones = DEFAULT_STONES;
     let level = DEFAULT_LEVEL;
@@ -373,10 +464,19 @@
     let finished = false;
     let bannerTimer = null;
 
+    // Guarda el estado del último mensaje para re-traducirlo si el usuario cambia ES/EN
+    let lastState = { kind: "goal" };
+    let lastBannerKey = null;
+
     const probBox = document.getElementById("probBox");
     const bonusBox = document.getElementById("bonusBox");
     const lvlBox = document.getElementById("lvlBox");
     const stonesBox = document.getElementById("stonesBox");
+
+    const btnLang = document.getElementById("btnLang");
+    const lblBonus = document.getElementById("lblBonus");
+    const lblStones = document.getElementById("lblStones");
+    const lblLevel = document.getElementById("lblLevel");
 
     const simPanel = document.getElementById("simPanel");
     const rowBonus = document.getElementById("rowBonus");
@@ -410,7 +510,6 @@
       return Math.min(14, Math.max(7, n));
     }
 
-    // +7, +8, +9, +10, +11 -> base 15.0%; +12 -> -2%; +13 -> -4%; +14 -> -6%
     function getStepDrop(lvl) {
       if (lvl <= 11) return 0;
       if (lvl === 12) return 2;
@@ -424,6 +523,47 @@
         return Math.max(0, Math.min(100, prob));
       }
       return FIXED_PROBS[level] ?? 13.2;
+    }
+
+    function updateStatusText() {
+      const t = I18N[lang];
+      switch (lastState.kind) {
+        case "win":
+          statusText.textContent = t.statusWin(lastState.stones);
+          break;
+        case "hit":
+          statusText.textContent = t.statusHit(lastState.level, lastState.roll, lastState.prob);
+          break;
+        case "lose":
+          statusText.textContent = t.statusLose(lastState.level);
+          break;
+        case "fail":
+          statusText.textContent = t.statusFail(lastState.level, lastState.roll, lastState.prob);
+          break;
+        default:
+          statusText.textContent = t.statusGoal(initialLevel, initialStones);
+      }
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      lblBonus.textContent = t.bonusLabel;
+      lblStones.textContent = t.stonesLabel;
+      lblLevel.textContent = t.levelLabel;
+      btnDevelop.textContent = t.btnDevelop;
+      btnReset.textContent = t.btnReset;
+      btnLang.textContent = t.btnLang;
+
+      updateStatusText();
+
+      if (resultBanner.classList.contains("show") && lastBannerKey) {
+        if (lastBannerKey === "win") resultBanner.textContent = t.win;
+        else if (lastBannerKey === "hit") resultBanner.textContent = t.hit;
+        else if (lastBannerKey === "fail") resultBanner.textContent = t.fail;
+        else if (lastBannerKey === "lose") resultBanner.textContent = t.lose(level);
+      }
     }
 
     function render() {
@@ -444,12 +584,14 @@
       rowLevel.classList.toggle("locked", locked);
 
       btnDevelop.disabled = finished || stones <= 0 || level >= MAX_LEVEL;
+      applyLanguage();
     }
 
-    function showFlash(type, text, options = {}) {
+    function showFlash(type, key, text, options = {}) {
       const { persistent = false, duration = 950, isWin = false } = options;
 
       clearTimeout(bannerTimer);
+      lastBannerKey = key;
 
       flashRing.className = "flash-ring";
       void flashRing.offsetWidth;
@@ -461,6 +603,7 @@
       if (!persistent) {
         bannerTimer = setTimeout(() => {
           resultBanner.classList.remove("show");
+          lastBannerKey = null;
         }, duration);
       }
     }
@@ -482,31 +625,35 @@
       locked = true;
       stones -= 1;
 
+      const t = I18N[lang];
       const prob = getCurrentProb();
       const roll = Math.random() * 100;
+      const rollStr = roll.toFixed(2);
+      const probStr = prob.toFixed(1);
       const hit = roll < prob;
 
       if (hit) {
         level += 1;
         if (level >= MAX_LEVEL) {
           finished = true;
+          lastState = { kind: "win", stones };
           render();
-          showFlash("success", "Felicidades, la hiciste +15", { persistent: true, isWin: true });
-          statusText.textContent = `Completado con ${stones} piedras restantes.`;
+          showFlash("success", "win", t.win, { persistent: true, isWin: true });
           return;
         }
+        lastState = { kind: "hit", level, roll: rollStr, prob: probStr };
         render();
-        showFlash("success", "¡Acierto!");
-        statusText.textContent = `Subió a +${level} (tirada ${roll.toFixed(2)}% < ${prob.toFixed(1)}%).`;
+        showFlash("success", "hit", t.hit);
       } else {
-        render();
         if (stones === 0) {
           finished = true;
-          showFlash("fail", `Lo siento, se quedó en +${level}`, { persistent: true });
-          statusText.textContent = `Sin piedras. Resultado final: +${level}.`;
+          lastState = { kind: "lose", level };
+          render();
+          showFlash("fail", "lose", t.lose(level), { persistent: true });
         } else {
-          showFlash("fail", "¡Fallo!");
-          statusText.textContent = `Se mantiene en +${level} (tirada ${roll.toFixed(2)}% >= ${prob.toFixed(1)}%).`;
+          lastState = { kind: "fail", level, roll: rollStr, prob: probStr };
+          render();
+          showFlash("fail", "fail", t.fail);
         }
       }
     }
@@ -515,6 +662,7 @@
       clearTimeout(bannerTimer);
       locked = false;
       finished = false;
+      lastBannerKey = null;
 
       if (SIMULATION_MODE) {
         bonus = clampBonus(simBonusInput.value);
@@ -531,14 +679,18 @@
 
       level = initialLevel;
       stones = initialStones;
+      lastState = { kind: "goal" };
 
       flashRing.className = "flash-ring";
       resultBanner.className = "result-banner";
-      statusText.textContent = `Objetivo: +15 desde +${initialLevel} con ${initialStones} piedras.`;
       render();
     }
 
-    // Actualización en tiempo real al escribir/cambiar los inputs antes de pulsar Desarrollar
+    btnLang.addEventListener("click", () => {
+      lang = lang === "es" ? "en" : "es";
+      applyLanguage();
+    });
+
     simBonusInput.addEventListener("input", () => {
       if (!SIMULATION_MODE || locked || simBonusInput.value === "") return;
       bonus = clampBonus(simBonusInput.value);
