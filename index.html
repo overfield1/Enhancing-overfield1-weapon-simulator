@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Desarrollar Lanza MIR4 (+15)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b0c10;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    /* Contenedor con proporción 16:9 como la captura */
+    .stage {
+      position: relative;
+      width: min(100%, 1180px);
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+      background: #111;
+    }
+
+    .stage img.bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Recuadros superpuestos sobre la imagen (ajustables en %) */
+    .overlay-box {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    /* % éxito amarillo (arriba izquierda) */
+    .prob-box {
+      top: 7.3%;
+      left: 1.5%;
+      width: 11.5%;
+      height: 5.5%;
+      justify-content: flex-start;
+      padding-left: 0.4%;
+      color: #f5b942;
+      font-size: clamp(16px, 2.5vw, 36px);
+      background: rgba(18, 16, 14, 0.78);
+      border-radius: 4px;
+    }
+
+    /* Nivel del arma (+8, +9...) encima de la lanza */
+    .lvl-box {
+      top: 23.2%;
+      left: 30.0%;
+      width: 6.2%;
+      height: 4.5%;
+      color: #fff3c4;
+      font-size: clamp(14px, 1.8vw, 26px);
+      background: rgba(20, 16, 10, 0.78);
+      border-radius: 4px;
+    }
+
+    /* Piedras restantes (junto a "Piedra de desarrollo...") */
+    .stones-box {
+      top: 56.2%;
+      left: 24.4%;
+      width: 6.8%;
+      height: 4.2%;
+      color: #ffffff;
+      font-size: clamp(13px, 1.6vw, 23px);
+      background: rgba(18, 16, 14, 0.85);
+      border-radius: 4px;
+    }
+
+    /* Destello circular alrededor del arma */
+    .flash-ring {
+      position: absolute;
+      top: 13%;
+      left: 19.5%;
+      width: 27%;
+      height: 48%;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.88);
+    }
+
+    .flash-ring.success {
+      background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,245,200,0.45) 45%, rgba(255,255,255,0) 72%);
+      box-shadow: 0 0 45px rgba(255, 255, 255, 0.9);
+      animation: flashSuccess 0.55s ease-out forwards;
+    }
+
+    .flash-ring.fail {
+      background: radial-gradient(circle, rgba(220,38,38,0.68) 0%, rgba(25,10,12,0.72) 52%, rgba(0,0,0,0) 75%);
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.75);
+      animation: flashFail 0.55s ease-out forwards;
+    }
+
+    @keyframes flashSuccess {
+      0%   { opacity: 0.95; transform: scale(0.85); }
+      50%  { opacity: 0.85; transform: scale(1.12); }
+      100% { opacity: 0;    transform: scale(1.25); }
+    }
+
+    @keyframes flashFail {
+      0%   { opacity: 0.95; transform: scale(1.04) translateX(-4px); }
+      25%  { transform: scale(1.02) translateX(5px); }
+      50%  { transform: scale(0.98) translateX(-4px); }
+      100% { opacity: 0;    transform: scale(0.92) translateX(0); }
+    }
+
+    /* Mensaje flotante de resultado */
+    .result-banner {
+      position: absolute;
+      top: 34%;
+      left: 33%;
+      transform: translate(-50%, -50%);
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: clamp(18px, 2.6vw, 38px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .result-banner.show { opacity: 1; }
+    .result-banner.ok {
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
+      box-shadow: 0 8px 28px rgba(255, 255, 255, 0.45);
+    }
+    .result-banner.fail {
+      background: rgba(30, 8, 10, 0.92);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.7);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+    }
+    .result-banner.win {
+      background: rgba(245, 185, 66, 0.96);
+      color: #111827;
+      box-shadow: 0 10px 35px rgba(245, 185, 66, 0.6);
+    }
+
+    /* Barra inferior de controles con relieve */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn {
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-develop {
+      background: linear-gradient(180deg, #f6c453 0%, #c88a1e 100%);
+      color: #171209;
+      box-shadow: 0 5px 0 #7b510b, 0 10px 20px rgba(0, 0, 0, 0.45);
+    }
+    .btn-develop:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #7b510b, 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+      color: #f9fafb;
+      box-shadow: 0 5px 0 #111827, 0 10px 20px rgba(0, 0, 0, 0.45);
+    }
+    .btn-reset:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #111827, 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #111827;
+    }
+
+    .status-text {
+      font-size: 14px;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <img class="bg" src="fondo.png" alt="Interfaz Desarrollar MIR4" />
+
+    <div class="overlay-box prob-box" id="probBox">19.2%</div>
+    <div class="overlay-box lvl-box" id="lvlBox">+8</div>
+    <div class="overlay-box stones-box" id="stonesBox">53/53</div>
+
+    <div class="flash-ring" id="flashRing"></div>
+    <div class="result-banner" id="resultBanner"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-develop" id="btnDevelop" type="button">Desarrollar</button>
+    <button class="btn btn-reset" id="btnReset" type="button">Reiniciar</button>
+  </div>
+  <div class="status-text" id="statusText">Objetivo: +15 con 53 piedras divinas.</div>
+
+  <script>
+    const MAX_LEVEL = 15;
+    const INITIAL_LEVEL = 8;
+    const INITIAL_STONES = 53;
+
+    // Probabilidad para intentar subir de `nivelActual` a `nivelActual + 1`
+    const PROBS = {
+      8: 19.2,
+      9: 19.2,
+      10: 19.2,
+      11: 19.2,
+      12: 17.2,
+      13: 15.2,
+      14: 13.2
+    };
+
+    let level = INITIAL_LEVEL;
+    let stones = INITIAL_STONES;
+    let finished = false;
+
+    const probBox = document.getElementById("probBox");
+    const lvlBox = document.getElementById("lvlBox");
+    const stonesBox = document.getElementById("stonesBox");
+    const flashRing = document.getElementById("flashRing");
+    const resultBanner = document.getElementById("resultBanner");
+    const btnDevelop = document.getElementById("btnDevelop");
+    const btnReset = document.getElementById("btnReset");
+    const statusText = document.getElementById("statusText");
+
+    function getCurrentProb() {
+      return PROBS[level] ?? 0;
+    }
+
+    function render() {
+      lvlBox.textContent = `+${level}`;
+      stonesBox.textContent = `${stones}/${INITIAL_STONES}`;
+      probBox.textContent = level >= MAX_LEVEL ? "MAX" : `${getCurrentProb().toFixed(1)}%`;
+      btnDevelop.disabled = finished || stones <= 0 || level >= MAX_LEVEL;
+    }
+
+    function showFlash(type, text, isWin = false) {
+      flashRing.className = "flash-ring";
+      void flashRing.offsetWidth; // Reinicia animación CSS
+      flashRing.classList.add(type);
+
+      resultBanner.textContent = text;
+      resultBanner.className = `result-banner show ${isWin ? "win" : type === "success" ? "ok" : "fail"}`;
+    }
+
+    function develop() {
+      if (finished || stones <= 0 || level >= MAX_LEVEL) return;
+
+      stones -= 1;
+      const prob = getCurrentProb();
+      const roll = Math.random() * 100;
+      const hit = roll < prob;
+
+      if (hit) {
+        level += 1;
+        if (level >= MAX_LEVEL) {
+          finished = true;
+          render();
+          showFlash("success", "Felicidades, la hiciste +15", true);
+          statusText.textContent = `Completado con ${stones} piedras restantes.`;
+          return;
+        }
+        render();
+        showFlash("success", "¡Acierto!");
+        statusText.textContent = `Subió a +${level} (tirada ${roll.toFixed(2)}% < ${prob}%).`;
+      } else {
+        render();
+        if (stones === 0) {
+          finished = true;
+          showFlash("fail", `Lo siento, se quedó en +${level}`);
+          statusText.textContent = `Sin piedras. Resultado final: +${level}.`;
+        } else {
+          showFlash("fail", "¡Fallo!");
+          statusText.textContent = `Se mantiene en +${level} (tirada ${roll.toFixed(2)}% >= ${prob}%).`;
+        }
+      }
+    }
+
+    function resetSim() {
+      level = INITIAL_LEVEL;
+      stones = INITIAL_STONES;
+      finished = false;
+      flashRing.className = "flash-ring";
+      resultBanner.className = "result-banner";
+      statusText.textContent = "Objetivo: +15 con 53 piedras divinas.";
+      render();
+    }
+
+    btnDevelop.addEventListener("click", develop);
+    btnReset.addEventListener("click", resetSim);
+
+    render();
+  </script>
+</body>
+</html>
