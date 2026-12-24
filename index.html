@@ -20,7 +20,6 @@
       padding: 16px;
     }
 
-    /* Se adapta exactamente al aspect ratio real de fondo.png sin recortar */
     .stage {
       position: relative;
       width: min(100%, 1180px);
@@ -49,55 +48,140 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     }
 
-    /* % éxito amarillo (encima del 19.2% original) */
+    /* % éxito amarillo (tus coordenadas exactas) */
     .prob-box {
-      top: 7.4%;
-      left: 1.4%;
-      width: 11.2%;
-      height: 5.4%;
+      top: 7%;
+      left: 2.4%;
+      width: 8%;
+      height: 4.5%;
       justify-content: flex-start;
-      padding-left: 0.4%;
+      padding-left: 0.35%;
       color: #f5b942;
-      font-size: clamp(15px, 2.3vw, 32px);
+      font-size: clamp(13px, 1.85vw, 25px);
       background: rgba(18, 16, 14, 0.92);
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
-    /* Nivel del arma (+8, +9...) sobre la rueda */
+    /* Bonus verde arriba (solo lectura; se edita en el panel inferior) */
+    .bonus-box {
+      position: absolute;
+      top: 12%;
+      left: 2.4%;
+      width: 5.8%;
+      height: 3.6%;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      color: #4ade80;
+      font-size: clamp(11px, 1.35vw, 18px);
+      font-weight: 700;
+      background: rgba(18, 16, 14, 0.9);
+      border-radius: 3px;
+      padding-left: 0.35%;
+      pointer-events: none;
+    }
+
+    /* Nivel del arma (+7, +8, +9...) */
     .lvl-box {
-      top: 23.0%;
+      top: 20%;
       left: 29.8%;
-      width: 6.4%;
-      height: 4.4%;
+      width: 4.0%;
+      height: 3.6%;
       color: #fff3c4;
-      font-size: clamp(13px, 1.7vw, 24px);
-      background: rgba(20, 16, 10, 0.90);
-      border-radius: 4px;
+      font-size: clamp(12px, 1.45vw, 20px);
+      background: rgba(20, 16, 10, 0.92);
+      border-radius: 3px;
     }
 
-    /* Piedras restantes (debajo de la piedra divina, sin tapar "Acero oscuro") */
+    /* Piedras restantes */
     .stones-box {
-      top: 56.6%;
+      top: 55%;
       left: 24.4%;
-      width: 6.6%;
-      height: 4.1%;
+      width: 6.4%;
+      height: 3.5%;
       color: #ffffff;
-      font-size: clamp(12px, 1.5vw, 21px);
+      font-size: clamp(11px, 1.35vw, 19px);
       background: rgba(18, 16, 14, 0.95);
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
-    /* Destello circular centrado en el arma */
+    /* Panel de configuración que tapa Fase de desarrollo / Poder de combate */
+    .sim-panel {
+      position: absolute;
+      top: 66.5%;
+      left: 5.2%;
+      width: 47.0%;
+      height: 29.5%;
+      background: rgba(12, 11, 10, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 1.4% 2.6%;
+      display: none;
+      flex-direction: column;
+      justify-content: space-evenly;
+      z-index: 4;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .sim-panel.visible {
+      display: flex;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: clamp(11px, 1.25vw, 17px);
+      font-weight: 600;
+      color: #f3f4f6;
+      transition: opacity 0.2s ease;
+    }
+
+    .sim-row.bonus-row {
+      color: #4ade80;
+    }
+
+    .sim-row.locked {
+      opacity: 0.45;
+    }
+
+    .sim-row input,
+    .sim-row select {
+      width: 24%;
+      min-width: 72px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(24, 24, 27, 0.95);
+      color: #f9fafb;
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .sim-row.bonus-row input {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    .sim-row input:disabled,
+    .sim-row select:disabled {
+      cursor: not-allowed;
+    }
+
+    /* Destello circular centrado en la rueda/arma (tus coordenadas exactas) */
     .flash-ring {
       position: absolute;
-      top: 11.5%;
-      left: 20.5%;
+      top: 28.8%;
+      left: 28.8%;
       width: 24.2%;
-      height: 44.5%;
+      aspect-ratio: 1 / 1;
       border-radius: 50%;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.9);
+      transform: translate(-50%, -50%) scale(0.9);
     }
 
     .flash-ring.success {
@@ -113,23 +197,23 @@
     }
 
     @keyframes flashSuccess {
-      0%   { opacity: 0.95; transform: scale(0.85); }
-      50%  { opacity: 0.85; transform: scale(1.08); }
-      100% { opacity: 0;    transform: scale(1.20); }
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.85); }
+      50%  { opacity: 0.85; transform: translate(-50%, -50%) scale(1.08); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.20); }
     }
 
     @keyframes flashFail {
-      0%   { opacity: 0.95; transform: scale(1.03) translateX(-4px); }
-      25%  { transform: scale(1.01) translateX(5px); }
-      50%  { transform: scale(0.98) translateX(-4px); }
-      100% { opacity: 0;    transform: scale(0.92) translateX(0); }
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(1.03) translateX(-4px); }
+      25%  { transform: translate(-50%, -50%) scale(1.01) translateX(5px); }
+      50%  { transform: translate(-50%, -50%) scale(0.98) translateX(-4px); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(0.92); }
     }
 
-    /* Mensaje flotante centrado sobre la rueda */
+    /* Cartel de resultado (tus coordenadas exactas) */
     .result-banner {
       position: absolute;
-      top: 33.8%;
-      left: 32.6%;
+      top: 58.8%;
+      left: 52.6%;
       transform: translate(-50%, -50%);
       padding: 9px 22px;
       border-radius: 8px;
@@ -217,8 +301,36 @@
     <img class="bg" src="fondo.png" alt="Interfaz Desarrollar MIR4" />
 
     <div class="overlay-box prob-box" id="probBox">19.2%</div>
+    <div class="bonus-box" id="bonusBox">4.2%↑</div>
     <div class="overlay-box lvl-box" id="lvlBox">+8</div>
     <div class="overlay-box stones-box" id="stonesBox">53/53</div>
+
+    <!-- Panel de modo simulación que tapa Fase de desarrollo / Poder de combate -->
+    <div class="sim-panel" id="simPanel">
+      <label class="sim-row bonus-row" id="rowBonus">
+        <span>Bonus de Prob. de éxito (0–7%):</span>
+        <input id="simBonusInput" type="number" min="0" max="7" step="0.1" value="4.2" />
+      </label>
+
+      <label class="sim-row" id="rowStones">
+        <span>Piedras iniciales (1–100):</span>
+        <input id="simStonesInput" type="number" min="1" max="100" step="1" value="53" />
+      </label>
+
+      <label class="sim-row" id="rowLevel">
+        <span>Etapa de desarrollo inicial (+7 a +14):</span>
+        <select id="simLevelSelect">
+          <option value="7">+7</option>
+          <option value="8" selected>+8</option>
+          <option value="9">+9</option>
+          <option value="10">+10</option>
+          <option value="11">+11</option>
+          <option value="12">+12</option>
+          <option value="13">+13</option>
+          <option value="14">+14</option>
+        </select>
+      </label>
+    </div>
 
     <div class="flash-ring" id="flashRing"></div>
     <div class="result-banner" id="resultBanner"></div>
@@ -231,42 +343,106 @@
   <div class="status-text" id="statusText">Objetivo: +15 con 53 piedras divinas.</div>
 
   <script>
-    const MAX_LEVEL = 15;
-    const INITIAL_LEVEL = 8;
-    const INITIAL_STONES = 53;
+    // true = muestra el panel inferior configurable; false = modo fijo con los datos del personaje
+    const SIMULATION_MODE = true;
 
-    const PROBS = {
+    const MAX_LEVEL = 15;
+    const DEFAULT_LEVEL = 8;
+    const DEFAULT_STONES = 53;
+    const DEFAULT_BONUS = 4.2;
+    const SIM_BASE_PROB = 15.0; // Base de +7 a +12 (baja 2% en +12, +13 y +14)
+
+    const FIXED_PROBS = {
+      7: 19.2,
       8: 19.2,
       9: 19.2,
       10: 19.2,
       11: 19.2,
       12: 17.2,
       13: 15.2,
-      14: 13.2
+      14: 13.2,
+      15: 13.2
     };
 
-    let level = INITIAL_LEVEL;
-    let stones = INITIAL_STONES;
+    let initialLevel = DEFAULT_LEVEL;
+    let initialStones = DEFAULT_STONES;
+    let level = DEFAULT_LEVEL;
+    let stones = DEFAULT_STONES;
+    let bonus = DEFAULT_BONUS;
+    let locked = false;
     let finished = false;
     let bannerTimer = null;
 
     const probBox = document.getElementById("probBox");
+    const bonusBox = document.getElementById("bonusBox");
     const lvlBox = document.getElementById("lvlBox");
     const stonesBox = document.getElementById("stonesBox");
+
+    const simPanel = document.getElementById("simPanel");
+    const rowBonus = document.getElementById("rowBonus");
+    const rowStones = document.getElementById("rowStones");
+    const rowLevel = document.getElementById("rowLevel");
+    const simBonusInput = document.getElementById("simBonusInput");
+    const simStonesInput = document.getElementById("simStonesInput");
+    const simLevelSelect = document.getElementById("simLevelSelect");
+
     const flashRing = document.getElementById("flashRing");
     const resultBanner = document.getElementById("resultBanner");
     const btnDevelop = document.getElementById("btnDevelop");
     const btnReset = document.getElementById("btnReset");
     const statusText = document.getElementById("statusText");
 
+    function clampBonus(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return DEFAULT_BONUS;
+      return Math.min(7, Math.max(0, Math.round(n * 10) / 10));
+    }
+
+    function clampStones(val) {
+      const n = Math.trunc(Number(val));
+      if (!Number.isFinite(n)) return DEFAULT_STONES;
+      return Math.min(100, Math.max(1, n));
+    }
+
+    function clampLevel(val) {
+      const n = Math.trunc(Number(val));
+      if (!Number.isFinite(n)) return DEFAULT_LEVEL;
+      return Math.min(14, Math.max(7, n));
+    }
+
+    // +7, +8, +9, +10, +11 -> base 15.0%; +12 -> -2%; +13 -> -4%; +14 -> -6%
+    function getStepDrop(lvl) {
+      if (lvl <= 11) return 0;
+      if (lvl === 12) return 2;
+      if (lvl === 13) return 4;
+      return 6;
+    }
+
     function getCurrentProb() {
-      return PROBS[level] ?? 0;
+      if (SIMULATION_MODE) {
+        const prob = SIM_BASE_PROB - getStepDrop(level) + bonus;
+        return Math.max(0, Math.min(100, prob));
+      }
+      return FIXED_PROBS[level] ?? 13.2;
     }
 
     function render() {
+      probBox.textContent = `${getCurrentProb().toFixed(1)}%`;
+      bonusBox.textContent = `${bonus.toFixed(1)}%↑`;
       lvlBox.textContent = `+${level}`;
-      stonesBox.textContent = `${stones}/${INITIAL_STONES}`;
-      probBox.textContent = level >= MAX_LEVEL ? "MAX" : `${getCurrentProb().toFixed(1)}%`;
+      stonesBox.textContent = `${stones}/${initialStones}`;
+
+      simPanel.classList.toggle("visible", SIMULATION_MODE);
+      const isLocked = !SIMULATION_MODE || locked;
+
+      simBonusInput.disabled = isLocked;
+      simStonesInput.disabled = isLocked;
+      simLevelSelect.disabled = isLocked;
+
+      rowBonus.classList.toggle("locked", locked);
+      rowStones.classList.toggle("locked", locked);
+      rowLevel.classList.toggle("locked", locked);
+
       btnDevelop.disabled = finished || stones <= 0 || level >= MAX_LEVEL;
     }
 
@@ -292,7 +468,20 @@
     function develop() {
       if (finished || stones <= 0 || level >= MAX_LEVEL) return;
 
+      if (SIMULATION_MODE && !locked) {
+        bonus = clampBonus(simBonusInput.value);
+        initialStones = clampStones(simStonesInput.value);
+        initialLevel = clampLevel(simLevelSelect.value);
+        stones = initialStones;
+        level = initialLevel;
+        simBonusInput.value = bonus.toFixed(1);
+        simStonesInput.value = String(initialStones);
+        simLevelSelect.value = String(initialLevel);
+      }
+
+      locked = true;
       stones -= 1;
+
       const prob = getCurrentProb();
       const roll = Math.random() * 100;
       const hit = roll < prob;
@@ -308,7 +497,7 @@
         }
         render();
         showFlash("success", "¡Acierto!");
-        statusText.textContent = `Subió a +${level} (tirada ${roll.toFixed(2)}% < ${prob}%).`;
+        statusText.textContent = `Subió a +${level} (tirada ${roll.toFixed(2)}% < ${prob.toFixed(1)}%).`;
       } else {
         render();
         if (stones === 0) {
@@ -317,26 +506,78 @@
           statusText.textContent = `Sin piedras. Resultado final: +${level}.`;
         } else {
           showFlash("fail", "¡Fallo!");
-          statusText.textContent = `Se mantiene en +${level} (tirada ${roll.toFixed(2)}% >= ${prob}%).`;
+          statusText.textContent = `Se mantiene en +${level} (tirada ${roll.toFixed(2)}% >= ${prob.toFixed(1)}%).`;
         }
       }
     }
 
     function resetSim() {
       clearTimeout(bannerTimer);
-      level = INITIAL_LEVEL;
-      stones = INITIAL_STONES;
+      locked = false;
       finished = false;
+
+      if (SIMULATION_MODE) {
+        bonus = clampBonus(simBonusInput.value);
+        initialStones = clampStones(simStonesInput.value);
+        initialLevel = clampLevel(simLevelSelect.value);
+        simBonusInput.value = bonus.toFixed(1);
+        simStonesInput.value = String(initialStones);
+        simLevelSelect.value = String(initialLevel);
+      } else {
+        bonus = DEFAULT_BONUS;
+        initialStones = DEFAULT_STONES;
+        initialLevel = DEFAULT_LEVEL;
+      }
+
+      level = initialLevel;
+      stones = initialStones;
+
       flashRing.className = "flash-ring";
       resultBanner.className = "result-banner";
-      statusText.textContent = "Objetivo: +15 con 53 piedras divinas.";
+      statusText.textContent = `Objetivo: +15 desde +${initialLevel} con ${initialStones} piedras.`;
       render();
     }
+
+    // Actualización en tiempo real al escribir/cambiar los inputs antes de pulsar Desarrollar
+    simBonusInput.addEventListener("input", () => {
+      if (!SIMULATION_MODE || locked || simBonusInput.value === "") return;
+      bonus = clampBonus(simBonusInput.value);
+      render();
+    });
+
+    simBonusInput.addEventListener("change", () => {
+      if (!SIMULATION_MODE || locked) return;
+      bonus = clampBonus(simBonusInput.value);
+      simBonusInput.value = bonus.toFixed(1);
+      render();
+    });
+
+    simStonesInput.addEventListener("input", () => {
+      if (!SIMULATION_MODE || locked || simStonesInput.value === "") return;
+      initialStones = clampStones(simStonesInput.value);
+      stones = initialStones;
+      render();
+    });
+
+    simStonesInput.addEventListener("change", () => {
+      if (!SIMULATION_MODE || locked) return;
+      initialStones = clampStones(simStonesInput.value);
+      simStonesInput.value = String(initialStones);
+      stones = initialStones;
+      render();
+    });
+
+    simLevelSelect.addEventListener("change", () => {
+      if (!SIMULATION_MODE || locked) return;
+      initialLevel = clampLevel(simLevelSelect.value);
+      level = initialLevel;
+      render();
+    });
 
     btnDevelop.addEventListener("click", develop);
     btnReset.addEventListener("click", resetSim);
 
-    render();
+    resetSim();
   </script>
 </body>
 </html>
